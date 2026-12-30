@@ -72,6 +72,19 @@ python examples/offline_demo.py
 
 No radio and no `meshcore` install required.
 
+## Learn from a complete example bot
+
+[`examples/hello_bot.py`](examples/hello_bot.py) is a small bot you can read top
+to bottom: it stores channel messages in SQLite, answers `hello` / `recent` /
+`stats` DMs, and prunes old rows hourly. Run it with no hardware:
+
+```bash
+python examples/hello_bot.py --demo
+```
+
+Then follow the guided tour in [`examples/HELLO_BOT.md`](examples/HELLO_BOT.md)
+to turn it into your own bot and point it at the shared broker.
+
 ## Concepts
 
 | Concept | What it does |

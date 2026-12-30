@@ -215,6 +215,18 @@ def test_schedule_registration(tmp_path):
     assert bot.every(60, lambda: None)
     assert bot.daily("05:30", lambda: None, tz="UTC")
 
+    @bot.every(30)
+    async def tick():
+        pass
+
+    @bot.daily("06:00", tz="UTC")
+    async def daily():
+        pass
+
+    assert callable(tick)
+    assert callable(daily)
+    assert len(bot._schedules) == 4
+
 
 def test_fallback_handles_non_command_text(tmp_path):
     bot, radio = make_bot(tmp_path)

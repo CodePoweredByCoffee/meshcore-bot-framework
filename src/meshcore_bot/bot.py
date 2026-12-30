@@ -117,18 +117,40 @@ class Bot:
         self._channel_hooks.append(handler)
         return handler
 
-    def every(self, seconds: float, func: ScheduledFunc) -> ScheduledFunc:
-        """Run `func` every `seconds` while the bot is running."""
+    def every(
+        self, seconds: float, func: ScheduledFunc | None = None
+    ) -> ScheduledFunc | Callable[[ScheduledFunc], ScheduledFunc]:
+        """Run a function every `seconds` while the bot is running.
 
-        self._schedules.append(_Schedule("every", float(seconds), func))
-        return func
+        Works both as ``@bot.every(60)`` and as ``bot.every(60, func)``.
+        """
 
-    def daily(self, hhmm: str, func: ScheduledFunc, *, tz: str | None = None) -> ScheduledFunc:
-        """Run `func` every day at `hhmm` in `tz` (default: local time)."""
+        def register(target: ScheduledFunc) -> ScheduledFunc:
+            self._schedules.append(_Schedule("every", float(seconds), target))
+            return target
+
+        if func is None:
+            return register
+        return register(func)
+
+    def daily(
+        self, hhmm: str, func: ScheduledFunc | None = None, *, tz: str | None = None
+    ) -> ScheduledFunc | Callable[[ScheduledFunc], ScheduledFunc]:
+        """Run a function every day at `hhmm` in `tz` (default: local time).
+
+        Works both as ``@bot.daily("05:30", tz="UTC")`` and as
+        ``bot.daily("05:30", func, tz="UTC")``.
+        """
 
         DailySchedule(hhmm, tz)  # validate eagerly
-        self._schedules.append(_Schedule("daily", hhmm, func, tz))
-        return func
+
+        def register(target: ScheduledFunc) -> ScheduledFunc:
+            self._schedules.append(_Schedule("daily", hhmm, target, tz))
+            return target
+
+        if func is None:
+            return register
+        return register(func)
 
     def _register_builtins(self) -> None:
         register_command_list(self)

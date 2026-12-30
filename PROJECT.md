@@ -1,6 +1,7 @@
 # MeshCore Bot Framework
 
-**Status:** v0.1.0 — core framework built, tested, and validated in production bots.
+**Status:** v0.1.0 — core framework built, tested, and validated in production bots,
+with a complete tutorial bot in `examples/hello_bot.py`.
 **Repo:** `meshcore-bot-framework`
 **Distribution:** `meshcore-bot-framework`
 **Import:** `meshcore_bot`
