@@ -132,25 +132,9 @@ if __name__ == "__main__":
 
 ## Configuration
 
-`BotConfig.from_env(prefix="MYBOT")` reads:
-
-| Variable | Default |
-| --- | --- |
-| `MYBOT_CHANNELS` | `1:#general` |
-| `MYBOT_TRANSPORT` | `stdout` |
-| `MYBOT_SERIAL_PORT` | `COM3` / `/dev/ttyUSB0` |
-| `MYBOT_SERIAL_BAUD` | `115200` |
-| `MYBOT_TCP_HOST` / `_PORT` | `127.0.0.1` / `4000` |
-| `MYBOT_LIVE` | `0` |
-| `MYBOT_BROKER_URL` | empty (`host:port` of `meshcore-broker`) |
-| `MYBOT_CHUNK_BYTES` | `150` |
-| `MYBOT_MAX_REPLY_CHUNKS` | `3` |
-| `MYBOT_CHUNK_DELAY_SECONDS` | `5` |
-| `MYBOT_CHUNKS_PER_HOUR` | `30` |
-| `MYBOT_ALLOWED_SENDERS` | anyone |
-| `MYBOT_ALLOW_CHANNEL_REPLIES` | `0` |
-| `MYBOT_DATA_DIR` | `./data` |
-| `MYBOT_LOG_LEVEL` | `INFO` |
+`BotConfig.from_env(prefix="MYBOT")` reads `MYBOT_*` variables for transport,
+channels, reply airtime, access, identity, and logging. See
+[`README.md`](README.md#configuration) for the full table with defaults.
 
 App-specific variables (API keys, windows, word lists) stay in the app.
 

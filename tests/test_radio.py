@@ -1,7 +1,7 @@
 import asyncio
 
 from meshcore_bot.models import Contact
-from meshcore_bot.radio import FakeRadio
+from meshcore_bot.radio import FakeRadio, StdoutRadio, build_radio
 from meshcore_bot.testing import make_config
 
 
@@ -46,3 +46,19 @@ def test_fake_radio_records_sends(tmp_path):
         (1, "hello", None),
         (2, "retry", 1700000000),
     ]
+
+
+def test_build_radio_resolves_offline_transports(tmp_path):
+    config = make_config(tmp_path, transport="stdout")
+    assert isinstance(build_radio(config), StdoutRadio)
+    assert isinstance(build_radio(config.with_overrides(transport="mock")), FakeRadio)
+
+
+def test_stdout_radio_prints_sends(tmp_path, capsys):
+    config = make_config(tmp_path)
+    radio = StdoutRadio(config)
+    asyncio.run(radio.send_direct("abc123def456", "hi"))
+    asyncio.run(radio.send_channel(1, "hello"))
+    out = capsys.readouterr().out
+    assert "abc123def456: hi" in out
+    assert "channel 1: hello" in out

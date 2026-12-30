@@ -88,7 +88,9 @@ class ChannelContext:
         return self.command.name
 
     async def reply(self, text: str) -> SendReceipt:
-        return await self.bot.radio.send_channel(self.message.channel.index, text)
+        """Reply on the channel through Replier (budgeted and byte-safe)."""
+
+        return await self.bot.replier.channel(self.message.channel.index, text)
 
 
 _SENDER_PREFIX = re.compile(r"^([^:\n]{1,40}):\s+(.+)$")

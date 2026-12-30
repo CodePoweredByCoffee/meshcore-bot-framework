@@ -47,7 +47,7 @@ serial device ──► RadioBroker (one process, one MeshCoreRadio)
 | `config.py` | `BotConfig`: env variables, channels, live gate, allowlist |
 | `text.py` | Byte-safe chunking and trimming for MeshCore's 160-byte limit |
 | `limits.py` | `RateLimiter` (per-sender cooldown/hourly) and `ChunkBudget` (global airtime) |
-| `radio.py` | `Radio` protocol, `MeshCoreRadio` hardware adapter, `FakeRadio` test double |
+| `radio.py` | `Radio` protocol, `MeshCoreRadio` hardware adapter, `FakeRadio` / `StdoutRadio` offline radios |
 | `broker.py` | `RadioBroker` server and `BrokerRadio` client |
 | `reply.py` | `Replier`: the only safe path for outbound text |
 | `router.py` | `CommandRouter`, `Context`, `ChannelContext`, parsing helpers |
@@ -80,8 +80,9 @@ starts the message fetcher, and wraps the underlying command sender in an
 `asyncio.Lock` because MeshCore's command/response protocol cannot handle two
 concurrent commands on one connection.
 
-`build_radio(config)` picks `BrokerRadio` when `BROKER_URL` is set, otherwise
-`MeshCoreRadio`.
+`build_radio(config)` picks `BrokerRadio` when `BROKER_URL` is set,
+`StdoutRadio` for `TRANSPORT=stdout` (prints outbound messages, send-only),
+`FakeRadio` for `TRANSPORT=mock`, and otherwise `MeshCoreRadio`.
 
 ## 3. The radio broker (multiple bots, one node)
 
@@ -124,6 +125,8 @@ full queue drops new messages instead of growing without bound.
 - runs every `@bot.on_channel` hook (sync or async);
 - if the channel is in `COMMAND_CHANNELS`, strips a `Name: ` prefix, resolves a
   command on the **public** router, and dispatches it with a `ChannelContext`.
+  `ChannelContext.reply()` goes through `Replier.channel()`, so it obeys
+  `allow_channel_replies`, byte chunking, pacing, and the hourly budget.
 
 ### Direct messages
 
@@ -144,6 +147,8 @@ runs the handler (sync or async), and returns `ok`, `rate-limited`, or `error`.
 
 `Context` carries the message, command, raw argument string, and `reply()` /
 `reply_channel()` helpers. `ctx.duration()` parses arguments like `6h` or `all`.
+`ChannelContext` is the public-channel variant; both reply paths use `Replier`
+for byte safety, pacing, and the hourly airtime budget.
 
 `listing.py` registers shared discovery commands:
 
@@ -165,7 +170,8 @@ Every reply goes through `Replier`:
 3. Chunks are sent one at a time with `chunk_delay_seconds` pacing.
 4. On the first radio error, sending stops, the partial count is recorded, and a
    rate-limited direct notice is attempted.
-5. Channel sends are refused unless `allow_channel_replies` is true.
+5. Channel sends (including `@bot.public_command` replies) go through
+   `Replier.channel()` and are refused unless `allow_channel_replies` is true.
 
 A `SendReceipt` reports `ok`, `sent`, `chunks`, and any error.
 

@@ -35,6 +35,7 @@ from .radio import (
     MeshCoreRadio,
     Radio,
     RadioError,
+    StdoutRadio,
     build_radio,
     serial_port_present,
 )
@@ -101,6 +102,7 @@ __all__ = [
     "Replier",
     "SendReceipt",
     "SqliteStore",
+    "StdoutRadio",
     "ascii_safe",
     "build_radio",
     "chunk_text",

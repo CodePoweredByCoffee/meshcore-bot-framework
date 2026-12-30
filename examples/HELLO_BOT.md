@@ -42,6 +42,9 @@ HELLO_BROKER_URL=127.0.0.1:41337
 HELLO_TRANSPORT=serial
 HELLO_SERIAL_PORT=/dev/ttyUSB0
 HELLO_LIVE=1
+
+# Option C: print outbound messages to the console, no radio required
+HELLO_TRANSPORT=stdout
 ```
 
 The prefix is per bot, so `HELLO_*`, `NEWSBOT_*`, and `GAME_*` can all live on

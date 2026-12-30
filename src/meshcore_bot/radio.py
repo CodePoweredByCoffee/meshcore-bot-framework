@@ -580,6 +580,27 @@ class FakeRadio:
         return "fake"
 
 
+class StdoutRadio(FakeRadio):
+    """Send-only development radio that prints outbound messages to stdout.
+
+    Useful for smoke-testing a bot without hardware or a meshcore install. It
+    does not receive real messages; use ``FakeRadio.emit_*`` in tests or a
+    broker/serial/TCP radio to interact with a live mesh.
+    """
+
+    name = "stdout"
+
+    def __init__(self, config: BotConfig):
+        super().__init__(
+            config,
+            on_send=lambda target, text: print(f"{target}: {text}", flush=True),
+        )
+
+    @property
+    def identity(self) -> str | None:
+        return "stdout"
+
+
 def build_radio(config: BotConfig) -> Radio:
     """Pick the transport the config asks for: broker client or direct radio."""
 
@@ -587,6 +608,10 @@ def build_radio(config: BotConfig) -> Radio:
         from .broker import BrokerRadio
 
         return BrokerRadio(config)
+    if config.transport == "stdout":
+        return StdoutRadio(config)
+    if config.transport == "mock":
+        return FakeRadio(config)
     return MeshCoreRadio(config)
 
 

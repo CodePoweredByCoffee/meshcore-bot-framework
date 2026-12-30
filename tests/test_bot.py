@@ -47,7 +47,9 @@ def test_observe_all_channels(tmp_path):
 
 
 def test_public_channel_commands_are_scoped(tmp_path):
-    config = make_config(tmp_path).with_overrides(channel_command_indices=(3,))
+    config = make_config(tmp_path).with_overrides(
+        channel_command_indices=(3,), allow_channel_replies=True
+    )
     radio = FakeRadio(config)
     bot = Bot(config, radio=radio, builtins=False)
 
@@ -75,6 +77,23 @@ def test_public_channel_commands_are_scoped(tmp_path):
         )
     )
     assert len(radio.sent_channel) == 1
+
+
+def test_public_channel_commands_respect_channel_reply_gate(tmp_path):
+    config = make_config(tmp_path).with_overrides(channel_command_indices=(3,))
+    radio = FakeRadio(config)
+    bot = Bot(config, radio=radio, builtins=False)
+
+    @bot.public_command("ping", help="pong")
+    async def ping(ctx):
+        await ctx.reply("pong")
+
+    asyncio.run(
+        bot.handle_channel(
+            ChannelMessage(channel=ChannelSpec(3, "#news"), text="Ana: ping")
+        )
+    )
+    assert radio.sent_channel == []
 
 
 def test_bots_elects_one_responder(tmp_path):
