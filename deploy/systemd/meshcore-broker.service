@@ -1,0 +1,24 @@
+[Unit]
+Description=MeshCore radio broker (one owner for all bots)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mesh
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/meshcore-bot-framework
+EnvironmentFile=/etc/meshcore/broker.env
+ExecStart=/opt/meshcore-bot-framework/.venv/bin/meshcore-broker \
+    --transport serial \
+    --serial-port /dev/ttyUSB0 \
+    --bind 127.0.0.1 \
+    --port 41337 \
+    --live
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

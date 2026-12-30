@@ -1,0 +1,18 @@
+[Unit]
+Description=Example MeshCore bot (talks to the shared broker)
+After=network-online.target meshcore-broker.service
+Wants=network-online.target meshcore-broker.service
+
+[Service]
+Type=simple
+User=mesh
+WorkingDirectory=/opt/meshcore-bot-framework
+EnvironmentFile=/etc/meshcore/example-bot.env
+ExecStart=/opt/meshcore-bot-framework/.venv/bin/python -m mybot
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
