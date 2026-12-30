@@ -98,6 +98,10 @@ concurrent commands on one connection.
 automatically, sends request IDs and awaits matching responses, and redelivers
 events to the local `Bot` exactly like `MeshCoreRadio` would.
 
+> **Security:** the broker protocol has no authentication or encryption. Bind it
+> to `127.0.0.1` (the default) and reach it only locally or over a private
+> tunnel/VPN. Anyone who can open a TCP connection can send on the radio.
+
 Bots stay independent processes. Each bot filters incoming messages by its own
 config and handles only its own commands.
 

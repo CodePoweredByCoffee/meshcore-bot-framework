@@ -1,5 +1,7 @@
 # MeshCore Bot Framework
 
+[![CI](https://github.com/CodePoweredByCoffee/meshcore-bot-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/CodePoweredByCoffee/meshcore-bot-framework/actions/workflows/ci.yml)
+
 A small, async-first framework for building polite MeshCore bots: one shared
 radio connection, byte-budgeted replies, command routing, rate limiting,
 scheduling, SQLite helpers, and a fake radio for hardware-free tests.
@@ -71,6 +73,27 @@ python examples/hello_bot.py --live
 For a permanent server install, see the systemd units in
 [`deploy/systemd/`](deploy/systemd/) and the
 [systemd guide](deploy/systemd/README.md).
+
+## Install in your own project
+
+To use the framework from an existing project, install the package directly from
+GitHub (use the pinned release tag for reproducible builds):
+
+```bash
+pip install "meshcore-bot-framework[mesh] @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework@v0.1.0"
+```
+
+Or track `main`, or omit `[mesh]` if you only need offline/FakeRadio use:
+
+```bash
+pip install "meshcore-bot-framework @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework"
+```
+
+Then import from `meshcore_bot`:
+
+```python
+from meshcore_bot import Bot, BotConfig
+```
 
 ## Learn by example
 
@@ -269,6 +292,11 @@ The broker:
 Bots remain independent processes: stop one without touching the others. See
 [`deploy/systemd/`](deploy/systemd/) for a broker + example-bot unit layout.
 
+> **Security:** the broker protocol is unauthenticated newline-delimited JSON
+> over TCP. Keep the default `--bind 127.0.0.1` and reach it only locally or over
+> a private tunnel/VPN. Do not bind it to `0.0.0.0` or expose port `41337` to the
+> internet: anyone who can connect to the broker can transmit on your radio.
+
 ## Configuration
 
 `BotConfig.from_env(prefix="MYBOT")` reads `MYBOT_*` environment variables.
@@ -354,9 +382,11 @@ pip install -e ".[dev,mesh]"
 
 pytest
 ruff check src tests examples
+mypy src examples
 ```
 
-The test suite is offline and does not require `meshcore`.
+The test suite is offline and does not require `meshcore`. CI runs the same
+checks on Python 3.11, 3.12, and 3.13 and smoke-tests the quickstart demo.
 
 ## Why
 

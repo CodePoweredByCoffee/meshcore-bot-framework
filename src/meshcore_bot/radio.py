@@ -212,8 +212,7 @@ class MeshCoreRadio:
             try:
                 result = handler(message)
                 if inspect.isawaitable(result):
-                    task = asyncio.create_task(result)
-                    task.add_done_callback(_log_task_error)
+                    _schedule_awaitable(result)
             except Exception:
                 logger.exception("radio handler failed for %s", type(message).__name__)
 
@@ -651,6 +650,14 @@ def _parse_contact(key: str, value: object) -> Contact:
         public_key=str(public_key) if public_key else None,
         kind=data.get("adv_type") or data.get("type") or None,
     )
+
+
+def _schedule_awaitable(awaitable: Awaitable[object]) -> None:
+    async def runner() -> None:
+        await awaitable
+
+    task = asyncio.create_task(runner())
+    task.add_done_callback(_log_task_error)
 
 
 def _log_task_error(task: asyncio.Task) -> None:

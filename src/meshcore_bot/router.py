@@ -7,7 +7,7 @@ import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .config import BotConfig
 from .duration import format_duration, parse_duration
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-Handler = Callable[["Context"], Awaitable[None] | None]
+Handler = Callable[[Any], Awaitable[None] | None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,7 +170,7 @@ class CommandRouter:
             return None, argument.strip()
         return self._commands[name], argument.strip()
 
-    async def dispatch(self, ctx: Context, *, now: float) -> str:
+    async def dispatch(self, ctx: Context | ChannelContext, *, now: float) -> str:
         """Run the handler. Returns ``ok``, ``rate-limited``, or ``error``."""
 
         spec = ctx.command

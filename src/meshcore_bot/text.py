@@ -80,8 +80,8 @@ def chunk_text(
     pieces = wrap(body, limit)
     for _ in range(4):
         count = len(pieces)
-        prefix = len(f"{count}/{count} ") if (numbered and count > 1) else 0
-        candidate = wrap(body, limit - prefix)
+        reserve = len(f"{count}/{count} ") if (numbered and count > 1) else 0
+        candidate = wrap(body, limit - reserve)
         if candidate == pieces:
             break
         pieces = candidate

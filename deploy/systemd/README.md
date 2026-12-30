@@ -42,6 +42,9 @@ sudo systemctl enable --now example-bot
 
 ## Operating rules
 
+- **Keep the broker on localhost.** The protocol is unauthenticated JSON over
+  TCP; bind `127.0.0.1` (the default) and never expose port `41337` publicly.
+  Anyone who can connect to the broker can transmit on your radio.
 - Disable a buggy bot without touching the others:
 
   ```bash

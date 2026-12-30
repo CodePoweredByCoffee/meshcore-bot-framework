@@ -1,6 +1,7 @@
 """A local radio broker: one process owns the device, many bots share it.
 
-Protocol: newline-delimited JSON over TCP on localhost.
+Protocol: newline-delimited JSON over TCP on localhost. The protocol has no
+authentication: keep the default loopback bind and never expose it publicly.
 
 Server -> client on connect::
 
@@ -31,6 +32,7 @@ import json
 import logging
 import sys
 import time
+from collections.abc import Awaitable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -280,8 +282,7 @@ class BrokerRadio:
             try:
                 result = handler(message)
                 if inspect.isawaitable(result):
-                    task = asyncio.create_task(result)
-                    task.add_done_callback(_log_task_error)
+                    _schedule_awaitable(result)
             except Exception:
                 logger.exception("broker handler failed")
 
@@ -463,9 +464,8 @@ class RadioBroker:
         self._error_task = asyncio.create_task(
             self._error_loop(), name="meshcore-error-bus"
         )
-        sockets = self._server.sockets or []
-        if sockets:
-            self.port = sockets[0].getsockname()[1]
+        if self._server.sockets:
+            self.port = self._server.sockets[0].getsockname()[1]
         logger.info(
             "radio broker listening on %s:%s for %s",
             self.host,
@@ -833,6 +833,14 @@ def parse_broker_url(url: str) -> tuple[str, int]:
 
 def _encode(message: dict[str, Any]) -> bytes:
     return (json.dumps(message, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def _schedule_awaitable(awaitable: Awaitable[object]) -> None:
+    async def runner() -> None:
+        await awaitable
+
+    task = asyncio.create_task(runner())
+    task.add_done_callback(_log_task_error)
 
 
 def _log_task_error(task: asyncio.Task) -> None:

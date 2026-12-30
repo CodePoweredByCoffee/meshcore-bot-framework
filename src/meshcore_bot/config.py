@@ -10,6 +10,7 @@ import os
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 from .models import ChannelSpec
 
@@ -204,7 +205,7 @@ class BotConfig:
             channel_command_indices=command_indices,
         )
 
-    def with_overrides(self, **changes: object) -> BotConfig:
+    def with_overrides(self, **changes: Any) -> BotConfig:
         return replace(self, **changes)
 
     def with_data_dir(self, path: Path | str) -> BotConfig:

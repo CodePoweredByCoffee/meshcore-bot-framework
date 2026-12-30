@@ -12,6 +12,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import overload
 
 from .config import BotConfig
 from .listing import register_command_list
@@ -117,6 +118,14 @@ class Bot:
         self._channel_hooks.append(handler)
         return handler
 
+    @overload
+    def every(
+        self, seconds: float
+    ) -> Callable[[ScheduledFunc], ScheduledFunc]: ...
+
+    @overload
+    def every(self, seconds: float, func: ScheduledFunc) -> ScheduledFunc: ...
+
     def every(
         self, seconds: float, func: ScheduledFunc | None = None
     ) -> ScheduledFunc | Callable[[ScheduledFunc], ScheduledFunc]:
@@ -132,6 +141,16 @@ class Bot:
         if func is None:
             return register
         return register(func)
+
+    @overload
+    def daily(
+        self, hhmm: str, *, tz: str | None = None
+    ) -> Callable[[ScheduledFunc], ScheduledFunc]: ...
+
+    @overload
+    def daily(
+        self, hhmm: str, func: ScheduledFunc, *, tz: str | None = None
+    ) -> ScheduledFunc: ...
 
     def daily(
         self, hhmm: str, func: ScheduledFunc | None = None, *, tz: str | None = None
