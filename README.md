@@ -2,10 +2,16 @@
 
 [![CI](https://github.com/CodePoweredByCoffee/meshcore-bot-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/CodePoweredByCoffee/meshcore-bot-framework/actions/workflows/ci.yml)
 
-A small async framework for building MeshCore bots. It handles the plumbing every
-bot ends up needing: a shared radio connection, byte-budgeted replies, command
-routing, rate limits, scheduling, SQLite helpers, and a fake radio for offline
-tests.
+A small async framework for building MeshCore bots. 
+
+It handles the plumbing for multiple bots:
+-a shared radio connection
+-byte-budgeted replies
+-command routing
+-rate limits
+-scheduling
+-SQLite helpers
+-fake radio for offline testing
 
 **Requirements:** Python 3.11+.
 
