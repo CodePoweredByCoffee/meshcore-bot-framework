@@ -399,7 +399,7 @@ on one connection, pace replies, cap chunks per hour, avoid flooding shared
 channels, test without a radio, keep live transmission behind explicit gates,
 and share one companion node between multiple bots.
 
-This repo keeps that code in one place and tested once.
+This repo keeps that code in one place and tests it once.
 
 ## Design notes
 
