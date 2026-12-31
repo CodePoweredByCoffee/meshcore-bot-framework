@@ -5,13 +5,13 @@
 A small async framework for building MeshCore bots. 
 
 It handles the plumbing for multiple bots:
--a shared radio connection
--byte-budgeted replies
--command routing
--rate limits
--scheduling
--SQLite helpers
--fake radio for offline testing
+- a shared radio connection
+- byte-budgeted replies
+- command routing
+- rate limits
+- scheduling
+- SQLite helpers
+- fake radio for offline testing
 
 **Requirements:** Python 3.11+.
 
