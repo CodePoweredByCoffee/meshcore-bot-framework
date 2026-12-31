@@ -85,7 +85,7 @@ For a permanent install, see the systemd units in
 Install straight from GitHub. Pin the release tag for repeatable builds:
 
 ```bash
-pip install "meshcore-bot-framework[mesh] @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework@v0.1.0"
+pip install "meshcore-bot-framework[mesh] @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework@v0.1.1"
 ```
 
 To track `main` instead, or to skip the `meshcore` dependency for offline use:
