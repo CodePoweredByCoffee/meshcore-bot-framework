@@ -7,34 +7,34 @@ back out. Read it alongside the modules in `src/meshcore_bot/`.
 
 ```
 MeshCore radio / serial / TCP
-        │
-        ▼
+        |
+        v
    Radio (MeshCoreRadio, BrokerRadio, FakeRadio)
-        │  on_channel / on_direct
-        ▼
+        |  on_channel / on_direct
+        v
       Bot queues (one worker each, sequential)
-        │
-        ├── channel hooks (@bot.on_channel)
-        ├── public channel commands (@bot.public_command)
-        └── DM command router (@bot.command / fallback)
-                    │
-                    ▼
+        |
+        +-- channel hooks (@bot.on_channel)
+        +-- public channel commands (@bot.public_command)
+        +-- DM command router (@bot.command / fallback)
+                    |
+                    v
                  Context.reply()
-                    │
-                    ▼
+                    |
+                    v
                  Replier
-       chunk → trim → budget → pace → send
-                    │
-                    ▼
+       chunk -> trim -> budget -> pace -> send
+                    |
+                    v
                  SendReceipt
 ```
 
 When several bots share one companion node:
 
 ```
-serial device ──► RadioBroker (one process, one MeshCoreRadio)
-                      │  TCP newline-delimited JSON on 127.0.0.1:41337
-        ┌─────────────┼─────────────┐
+serial device --> RadioBroker (one process, one MeshCoreRadio)
+                      |  TCP newline-delimited JSON on 127.0.0.1:41337
+        +-------------+-------------+
    BrokerRadio    BrokerRadio   BrokerRadio
      Bot A          Bot B          Bot C
 ```
@@ -91,7 +91,7 @@ concurrent commands on one connection.
 - listens on TCP (default `127.0.0.1:41337`);
 - broadcasts every `ChannelMessage` / `DirectMessage` as JSON to all clients;
 - serializes all sends with `_send_lock`;
-- tracks each bot's announced commands (`announce` → `bots` broadcast);
+- tracks each bot's announced commands (`announce` to `bots` broadcast);
 - has a central, paced, deduped error queue that DMs the operator.
 
 `BrokerRadio` is the client-side `Radio`: it connects with retries, reconnects
