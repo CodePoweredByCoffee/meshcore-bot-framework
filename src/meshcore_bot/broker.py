@@ -592,10 +592,8 @@ class RadioBroker:
                 if message:
                     key = f"{source}|{message}"
                     now = time.monotonic()
-                    if (
-                        now - self._recent_errors.get(key, 0.0)
-                        >= self.error_dedup_seconds
-                    ):
+                    last = self._recent_errors.get(key)
+                    if last is None or now - last >= self.error_dedup_seconds:
                         self._recent_errors[key] = now
                         try:
                             self._errors.put_nowait(

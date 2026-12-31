@@ -401,6 +401,7 @@ and share one companion node between multiple bots.
 
 This repo keeps that code in one place and tests it once.
 
+
 ## Design notes
 
 - One connection owns the radio, and listening and sending share it.

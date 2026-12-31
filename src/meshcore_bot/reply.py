@@ -108,7 +108,8 @@ class Replier:
         if not _looks_like_direct(target):
             return
         now = float(self.clock())
-        if now - self._last_notice.get(target, 0.0) < 60.0:
+        last = self._last_notice.get(target)
+        if last is not None and now - last < 60.0:
             return
         self._last_notice[target] = now
         try:
