@@ -94,7 +94,7 @@ Install straight from GitHub. Pin the release tag for repeatable builds:
 pip install "meshcore-bot-framework[mesh] @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework@v0.1.1"
 ```
 
-To track `main` instead, or to skip the `meshcore` dependency for offline use:
+To track `master` instead, or to skip the `meshcore` dependency for offline use:
 
 ```bash
 pip install "meshcore-bot-framework @ git+https://github.com/CodePoweredByCoffee/meshcore-bot-framework"
